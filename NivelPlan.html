@@ -2465,6 +2465,14 @@ ${xrefPos}
       this.cam.scale = Math.max(2, Math.min(400, this.cam.scale * f));
       this.render();
     }
+    zoomAt(f, sx, sy) {
+      const w = this.toWorld(sx, sy);
+      const scale = Math.max(2, Math.min(400, this.cam.scale * f));
+      this.cam.scale = scale;
+      this.cam.x = w.x - (sx - this.cw / 2) / scale;
+      this.cam.y = w.y + (sy - this.ch / 2) / scale;
+      this.render();
+    }
     snapShapes() {
       const points = [];
       const segments = [];
@@ -2732,7 +2740,8 @@ ${xrefPos}
       cv.addEventListener("pointerup", (ev) => this.onUp(ev));
       cv.addEventListener("wheel", (ev) => {
         ev.preventDefault();
-        this.zoomBy(ev.deltaY < 0 ? 1.12 : 1 / 1.12);
+        const p = this.evPos(ev);
+        this.zoomAt(ev.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y);
       }, { passive: false });
       cv.addEventListener("dblclick", (ev) => {
         if (this.markupMode)
